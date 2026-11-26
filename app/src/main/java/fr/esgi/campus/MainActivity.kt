@@ -5,13 +5,23 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import fr.esgi.campus.ui.theme.JetcpackComposeCourseTheme
 
 class MainActivity : ComponentActivity() {
@@ -27,9 +37,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             JetcpackComposeCourseTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                    EventCard(
+                        event = Event(
+                            title = "Conférence Kotlin : Découvrez les nouveautés",
+                            category = "TECH",
+                            location = "Salle 204"
+                        ),
+                        onClick = { /* TODO */ },
+                        modifier = Modifier.padding(innerPadding).padding(16.dp)
                     )
                 }
             }
@@ -38,17 +53,113 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun EventHeader(
+    title: String,
+    category: String,
+    modifier: Modifier = Modifier,
+    location: String? = null
+) {
+    Column(modifier = modifier.padding(16.dp)) {
+        Text(
+            text = category,
+            style = MaterialTheme.typography.labelMedium
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = location ?: "Lieu à confirmer",
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun EventHeaderPreview() {
     JetcpackComposeCourseTheme {
-        Greeting("Android")
+        EventHeader(
+            title = "Atelier Jetpack Compose",
+            category = "Formation",
+            location = null
+        )
+    }
+}
+
+data class Event(
+    val title: String,
+    val category: String,
+    val location: String? = null
+)
+
+@Composable
+fun EventCard(
+    event: Event,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row {
+                Text(
+                    text = event.title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Text(
+                    text = event.category,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            Text(
+                text = event.location ?: "Lieu à confirmer",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            TextButton(
+                onClick = onClick,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(text = "Voir →")
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EventCardLongTitlePreview() {
+    JetcpackComposeCourseTheme {
+        EventCard(
+            event = Event(
+                title = "Conférence Kotlin : Découvrez les nouveautés de la version 2.0 et les coroutines avancées",
+                category = "TECH",
+                location = "Salle 204"
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EventCardNoLocationPreview() {
+    JetcpackComposeCourseTheme {
+        EventCard(
+            event = Event(
+                title = "Conférence Kotlin",
+                category = "TECH",
+                location = null
+            ),
+            onClick = {}
+        )
     }
 }
