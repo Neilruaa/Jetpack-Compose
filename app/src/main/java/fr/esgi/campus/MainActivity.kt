@@ -7,18 +7,24 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,19 +40,45 @@ class MainActivity : ComponentActivity() {
         // 2026-11-26 11:00:20.215  5777-5777  Campus fr.esgi.campus D  Places : null
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        
+        val events = listOf(
+            Event(title = "Atelier Jetpack Compose", category = "TECH", location = "Salle 101", capacity = 20),
+            Event(title = "Introduction au Machine Learning", category = "DATA", location = "Amphi A", capacity = 50),
+            Event(title = "Hackathon GreenTech", category = "INNOVATION", location = null, capacity = 100),
+            Event(title = "Séminaire Cybersécurité", category = "SECURITY", location = "Salle 204", capacity = 0),
+            Event(title = "Design System avec Figma", category = "DESIGN", location = "Salle 302", capacity = 15)
+        )
+
         setContent {
             JetcpackComposeCourseTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    EventCard(
-                        event = Event(
-                            title = "Conférence Kotlin : Découvrez les nouveautés",
-                            category = "TECH",
-                            location = "Salle 204"
-                        ),
-                        onClick = { /* TODO */ },
-                        modifier = Modifier.padding(innerPadding).padding(16.dp)
-                    )
-                }
+                EventListScreen(events = events)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EventListScreen(events: List<Event>) {
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("Campus") })
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(events) { event ->
+                EventCard(
+                    event = event,
+                    onClick = { Log.d("Campus", "Clic sur la carte : ${event.title}") },
+                    onBook = { Log.d("Campus", "Réservation : ${event.title}") },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -92,13 +124,15 @@ fun EventHeaderPreview() {
 data class Event(
     val title: String,
     val category: String,
-    val location: String? = null
+    val location: String? = null,
+    val capacity: Int
 )
 
 @Composable
 fun EventCard(
     event: Event,
     onClick: () -> Unit,
+    onBook: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -124,11 +158,22 @@ fun EventCard(
                 text = event.location ?: "Lieu à confirmer",
                 style = MaterialTheme.typography.bodyMedium
             )
-            TextButton(
-                onClick = onClick,
-                modifier = Modifier.align(Alignment.End)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
             ) {
-                Text(text = "Voir →")
+                Button(
+                    onClick = onBook,
+                    enabled = event.capacity > 0,
+                    modifier = Modifier.padding(end = 8.dp)
+                ) {
+                    Text("Réserver")
+                }
+                TextButton(
+                    onClick = onClick
+                ) {
+                    Text(text = "Voir →")
+                }
             }
         }
     }
@@ -142,9 +187,11 @@ fun EventCardLongTitlePreview() {
             event = Event(
                 title = "Conférence Kotlin : Découvrez les nouveautés de la version 2.0 et les coroutines avancées",
                 category = "TECH",
-                location = "Salle 204"
+                location = "Salle 204",
+                capacity = 10
             ),
-            onClick = {}
+            onClick = {},
+            onBook = {}
         )
     }
 }
@@ -157,9 +204,28 @@ fun EventCardNoLocationPreview() {
             event = Event(
                 title = "Conférence Kotlin",
                 category = "TECH",
-                location = null
+                location = null,
+                capacity = 10
             ),
-            onClick = {}
+            onClick = {},
+            onBook = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EventCardFullPreview() {
+    JetcpackComposeCourseTheme {
+        EventCard(
+            event = Event(
+                title = "Séminaire Cybersécurité",
+                category = "SECURITY",
+                location = "Salle 204",
+                capacity = 0
+            ),
+            onClick = {},
+            onBook = {}
         )
     }
 }
