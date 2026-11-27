@@ -16,15 +16,25 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,6 +70,8 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EventListScreen(events: List<Event>) {
+    var eventList by remember { mutableStateOf(events) }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("Campus") })
@@ -72,11 +84,16 @@ fun EventListScreen(events: List<Event>) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(events) { event ->
+            items(eventList) { event ->
                 EventCard(
                     event = event,
                     onClick = { Log.d("Campus", "Clic sur la carte : ${event.title}") },
                     onBook = { Log.d("Campus", "Réservation : ${event.title}") },
+                    onFavoriteClick = {
+                        eventList = eventList.map {
+                            if (it == event) it.copy(isFavorite = !it.isFavorite) else it
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -125,7 +142,8 @@ data class Event(
     val title: String,
     val category: String,
     val location: String? = null,
-    val capacity: Int
+    val capacity: Int,
+    val isFavorite: Boolean = false
 )
 
 @Composable
@@ -133,6 +151,7 @@ fun EventCard(
     event: Event,
     onClick: () -> Unit,
     onBook: () -> Unit,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -143,12 +162,18 @@ fun EventCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = event.title,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyLarge
                 )
+                IconButton(onClick = onFavoriteClick) {
+                    Icon(
+                        imageVector = if (event.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "Favori"
+                    )
+                }
                 Text(
                     text = event.category,
                     style = MaterialTheme.typography.labelMedium
@@ -188,10 +213,12 @@ fun EventCardLongTitlePreview() {
                 title = "Conférence Kotlin : Découvrez les nouveautés de la version 2.0 et les coroutines avancées",
                 category = "TECH",
                 location = "Salle 204",
-                capacity = 10
+                capacity = 10,
+                isFavorite = true
             ),
             onClick = {},
-            onBook = {}
+            onBook = {},
+            onFavoriteClick = {}
         )
     }
 }
@@ -208,7 +235,8 @@ fun EventCardNoLocationPreview() {
                 capacity = 10
             ),
             onClick = {},
-            onBook = {}
+            onBook = {},
+            onFavoriteClick = {}
         )
     }
 }
@@ -225,7 +253,8 @@ fun EventCardFullPreview() {
                 capacity = 0
             ),
             onClick = {},
-            onBook = {}
+            onBook = {},
+            onFavoriteClick = {}
         )
     }
 }
